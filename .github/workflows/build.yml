@@ -1,0 +1,19 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar y empaquetar
+        run: |
+          mkdir -p FG3
+          $ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++ \
+            -std=c++20 -O2 -shared -fPIC -static-libstdc++ -Wl,-z,max-page-size=16384 \
+            fg.cpp -o FG3/libfg3.so -lEGL -lGLESv3 -llog -ldl
+          echo '{"type":"preload-native","name":"FG3","entry":"libfg3.so","version":"0.1.0"}' > FG3/manifest.json
+          zip -r FG3.levipack FG3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FG3
+          path: FG3.levipack
